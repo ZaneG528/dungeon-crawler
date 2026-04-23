@@ -36,6 +36,12 @@ public class Room {
    public void removeItem(Item item){
       itemsInRoom.remove(item);
    }
+   public void addItem(Item item){
+      itemsInRoom.add(item);
+   }
+   public ArrayList<Monster> getMonsters(){
+      return monstersInRoom;
+   }
    public String toString() {
       String returnString = "Items in room: " + itemsInRoom+" Monsters in room: "+ monstersInRoom + ".";
 

@@ -5,9 +5,11 @@ public class Game {
       boolean exitGame = false;
       Room currentRoom = new Room();
       Game game = new Game();
-      Map dungeonMap = new Map(2, 2);
-            
+      Map dungeonMap = new Map(4, 4);
+      boolean combatLoop=false;
       Scanner scanner = new Scanner(System.in);
+      //int roll = (int)(Math.random()*20)+1;
+      Monster currentFight = new Monster();
       
       // TODO: Create a Map which populates each element of the grid with a Room
       // that contains a random assortment of Monsters and Items
@@ -33,7 +35,92 @@ public class Game {
                System.out.print("Player position: "+player.getX()+", ");
                System.out.println(player.getY());
             }
+            else if (input.equals("UNEQUIP")){
+              if(player.getHand()!=null)
+                System.out.println("Hand: "+player.getHand());
+              if(player.getBody()!=null)
+                System.out.println("Body: "+player.getBody());
+               if(scanner.hasNextLine()){
+                  String un = scanner.nextLine();
+                  un = un.toUpperCase();
+                  System.out.println(un);
+                  if(un.equals("HAND")){
+                     player.addItemToInventory(player.getHand());
+                     if(player.getHand().getAC()!=0)
+                     player.resetAC();
+                     if(player.getHand().getAttack()!=0)
+                     player.resetAttack();
+                     if(player.getHand().getDamage()!=0)
+                     player.resetDamage();
+                     player.unequip(un);
+                  }
+                  else if(un.equals("BODY")){
+                     player.addItemToInventory(player.getBody());
+                     player.resetAC();
+                     player.unequip(un);
+                  }
+                  else
+                  System.out.println("Not valid equip spot.");
+               }
+            }
+            else if (input.equals("FIGHT")){
+            int number = 0;
+               for(Monster monster:currentRoom.getMonsters()){
+               number++;
+               if(monster.getCombatStart()!=true)
+                  monster.combatValues();
+                  System.out.print(number+". "+monster.getMonsterType());
+                  //System.out.println(monster.getHealth());
+                  monster.printCombatValues();
+                //  int i = 0;
+               //for(Monster a:currentRoom.getMonsters()){
+               //   i++;
+               //   System.out.println(i+". "+ a);
+               //}
+               }
+               player.printCombatValues();
+               boolean loop = true;
+               int increment = 0;
+               Monster monster = new Monster();
+            while(loop){   
+               //String takeInput = scanner.nextString();
+               if(scanner.hasNextInt()){
+                  int takeInput = scanner.nextInt();
+                  if(takeInput > 0&&takeInput<=currentRoom.getMonsters().size()){
+                     monster = currentRoom.getMonsters().get(takeInput-1);
+                     loop = false;
+                     System.out.print("Fighting "+monster.getMonsterType());
+                     monster.printCombatValues();
+                     combatLoop = true;
+                     player.printCombatValues();
+                     currentFight = monster;
+                     scanner = new Scanner(System.in);
+                   }
+                   else if(takeInput==0){
+                   loop=false;
+                   scanner = new Scanner(System.in);
+                   }
+                   else{
+                   
+                  System.out.println("Enter valid number");
+                  loop = false;
+                  scanner = new Scanner(System.in);
+                   }
+               }
+               else{
+                  System.out.println("Enter valid number");
+                  loop=false;
+                  scanner = new Scanner(System.in);
+               }
+            }
+            }
             
+            else if (input.equals("EQUIPED")){
+                     if(player.getHand()!=null)
+                     System.out.println("Holding: "+player.getHand());
+                     if(player.getBody()!=null)
+                     System.out.println("Wearing: "+player.getBody());
+            }
             else if (input.equals("INVENTORY")){
             if(player.getInventory().size()>0){
                System.out.println(player.getInventory());
@@ -62,8 +149,75 @@ public class Game {
                      scanner = new Scanner(System.in);
                      
                    }
-                   else if(takeInput==0)
+                   else if(takeInput==0){
                    loop=false;
+                     scanner = new Scanner(System.in);
+                     }
+                   else{
+                   
+                  System.out.println("Enter valid number");
+                  loop = false;
+                  scanner = new Scanner(System.in);
+                   }
+               }
+               else{
+                  System.out.println("Enter valid number");
+                  loop=false;
+                  scanner = new Scanner(System.in);
+               }
+            }
+            }
+            else if (input.equals("EQUIP")){
+                int i = 0;
+               for(Item a:player.getItems()){
+                  i++;
+                  System.out.println(i+". "+ a);
+               }
+               boolean loop = true;
+               int increment = 0;
+            while(loop){   
+               //String takeInput = scanner.nextString();
+               if(scanner.hasNextInt()){
+                  int takeInput = scanner.nextInt();
+                  if(takeInput > 0&&takeInput<=player.getItems().size()){
+                     Item temp = player.getItems().get(takeInput-1);
+                     temp.setItemValues();
+                     
+                     if(temp.getCanEquipBody()||temp.getCanEquipHand()){
+                     if(temp.getCanEquipHand()&&player.getHand()!=null){
+                        System.out.println("Unequip item first.");
+                  scanner = new Scanner(System.in);
+                        break;
+                     }
+                     if(temp.getCanEquipBody()&&player.getBody()!=null){
+                        System.out.println("Unequip item first.");
+                  scanner = new Scanner(System.in);
+                        break;
+                     }
+                        player.removeItemFromInventory(temp);
+                        player.equip(temp);
+                        loop = false;
+                        if(player.getHand()!=null)
+                        System.out.println("Holding: "+player.getHand());
+                        if(player.getBody()!=null)
+                        System.out.println("Wearing: "+player.getBody());
+                        if(temp.getAttack()!=0)
+                        player.setAttack(temp.getAttack());
+                       // System.out.println(player.getAttack());
+                        if(temp.getAC()!=0)
+                        player.setAC(temp.getAC());
+                        if(temp.getDamage()!=0)
+                        player.setDamage(temp.getDamage());
+                          }
+                     else
+                     System.out.println("Invalid item.");
+                     scanner = new Scanner(System.in);
+                     
+                   }
+                   else if(takeInput==0){
+                   loop=false;
+                     scanner = new Scanner(System.in);
+                     }
                    else{
                    
                   System.out.println("Enter valid number");
@@ -80,7 +234,7 @@ public class Game {
             }
             else if(input.equals("DROP")){
                 int i = 0;
-               for(Item a:inventory.getItems()){
+               for(Item a:player.getItems()){
                   i++;
                   System.out.println(i+". "+ a);
                }
@@ -90,16 +244,18 @@ public class Game {
                //String takeInput = scanner.nextString();
                if(scanner.hasNextInt()){
                   int takeInput = scanner.nextInt();
-                  if(takeInput > 0&&takeInput<=currentRoom.getItems().size()){
-                     Item temp = currentRoom.getItems().get(takeInput-1);
-                     currentRoom.removeItem(temp);
-                     player.addItemToInventory(temp);
+                  if(takeInput > 0&&takeInput<=player.getItems().size()){
+                     Item temp = player.getItems().get(takeInput-1);
+                     player.removeItemFromInventory(temp);
+                     currentRoom.addItem(temp);
                      loop = false;
                      scanner = new Scanner(System.in);
                      
                    }
-                   else if(takeInput==0)
+                   else if(takeInput==0){
                    loop=false;
+                     scanner = new Scanner(System.in);
+                     }
                    else{
                    
                   System.out.println("Enter valid number");
@@ -113,6 +269,9 @@ public class Game {
                   scanner = new Scanner(System.in);
                }
             }
+            }
+            else if(input.equals("PLAYER STATS")){
+               player.printCombatValues(); 
             }
 
             // TODO: get the player movement working correctly. It should NOT let the player
@@ -133,13 +292,55 @@ public class Game {
                   System.out.println("You're trying to move in an invalid direction. Please choose UP, DOWN, LEFT or RIGHT");
                }
                System.out.print("Player position: "+player.getX()+", ");
-               System.out.println(player.getY());
+               System.out.println(player.getY());  
                int y = player.getY();
                int x = player.getX();
                currentRoom=dungeonMap.getRoom(y,x);
                System.out.println(currentRoom);
             }
          // TODO: display a message to the user telling them their current coordinates every time they move
+         
+         
+         
+         // Combat
+         if(combatLoop){
+            while (combatLoop){
+               System.out.print("Enter command: ");
+               String combatInput = scanner.nextLine().toUpperCase();
+               if(combatInput.equals("ATTACK")){
+                  int i = (int)(Math.random()*20)+1+player.getAttack();
+                  int a = (int)(Math.random()*20)+1;
+                  if(currentFight.getAC()<i&&currentFight.getMonsterType()!="Wraith"){
+                     currentFight.damageMonster(player.getDamage());
+                     System.out.println("You hit the "+currentFight.getMonsterType()+" for "+player.getDamage() +" damage.");
+                  }
+                  else if(currentFight.getAC()>i&&currentFight.getMonsterType()!="Wraith")
+                  System.out.println("You missed");
+                  
+                  else if(currentFight.getMonsterType()=="Wraith"){
+                    if(player.getHand().getItemType()!="Silver Sword")
+                    System.out.println("Find a silver weapon.");
+                    else if(player.getHand().getItemType()=="Silver Sword")
+                    currentFight.damageMonster(player.getDamage());
+                  }
+                  if(a + (int)(Math.random()*5)>player.getAC()){
+                     player.damage(currentFight.getDamage());
+                     System.out.println("The "+currentFight.getMonsterType()+" hits you for "+currentFight.getDamage() +" damage.");
+                  }
+                  else
+                  System.out.println("The "+currentFight.getMonsterType()+ " missed you.");
+                  System.out.println("Current Health Values:");
+                  currentFight.printCombatValues();
+                  player.printCombatValues();
+                  scanner = new Scanner(System.in);
+               }
+               
+               else if(input.equals("RUN")){
+                  combatLoop = false;
+                  //scanner = new Scanner(System.in);
+               }
+            }
+         }
        }
    }
 }
