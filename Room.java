@@ -49,5 +49,8 @@ public class Room {
       // HINT: Use a for-each loop to go through the ArrayLists
       return returnString;
    }
+   public void remove(Monster monster){
+      monstersInRoom.remove(monster);
+   }
 
    }

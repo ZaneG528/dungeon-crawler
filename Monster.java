@@ -49,6 +49,9 @@ private int damage;
    public int getHealth(){
       return health;
    }
+   public void setHealth(int i){
+      health = i;
+   }
    public int getAC(){
       return AC;
    }

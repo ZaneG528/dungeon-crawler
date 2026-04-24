@@ -39,6 +39,9 @@ public class Player {
    public ArrayList<Item> getItems(){
       return inventory;
    }
+   public void setHealth(int i){
+      health = i;
+   }
    public boolean hasItem(String itemName) {
       if(inventory.contains(itemName)){
          return true;
@@ -134,7 +137,7 @@ public class Player {
       System.out.println("Player: Health: "+health+". AC: "+AC+". "+"Damage: "+damage+". Attack: "+attack);
    }
    
-   public Room getRoom(Map map) {
+   public Room getRoom(Map map){
       // TODO: return the room object that the player is currently in, given the Map that was passed
       return map.getRoom(currentY,currentX);
    }

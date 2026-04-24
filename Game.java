@@ -21,7 +21,7 @@ public class Game {
       // HINT: Generate random row/column values using Math.random()
       // and pass them into the Player constructor
             
-            
+      System.out.println("Type Commands for command list.");
       while (exitGame != true) {
             System.out.print("Enter command: ");
             String input = scanner.nextLine().toUpperCase();
@@ -29,6 +29,20 @@ public class Game {
             if (input.equals("EXIT")) {
                 System.out.println("Exiting game. Goodbye!");
                 exitGame = true;
+            }
+            else if(input.equals("COMMANDS")){
+               System.out.print("Exit, ");
+               System.out.print("Look, ");
+               System.out.print("Equip, ");
+               System.out.print("Unequip, ");
+               System.out.println("Equipped, ");
+               System.out.print("Inventory, ");
+               System.out.print("Take, ");
+               System.out.print("Drop, ");
+               System.out.println("Player Stats");
+               System.out.print("Move Up/Down/Left/Right, ");
+               System.out.println("Fight");
+               System.out.println("In combat: Attack, Run");
             }
             else if (input.equals("LOOK") || input.equals("SEARCH")) {
                System.out.println(currentRoom);
@@ -303,7 +317,6 @@ public class Game {
          
          
          // Combat
-         if(combatLoop){
             while (combatLoop){
                System.out.print("Enter command: ");
                String combatInput = scanner.nextLine().toUpperCase();
@@ -329,18 +342,31 @@ public class Game {
                   }
                   else
                   System.out.println("The "+currentFight.getMonsterType()+ " missed you.");
-                  System.out.println("Current Health Values:");
+                  if(currentFight.getHealth()<0)
+                  currentFight.setHealth(0);
+                  if(player.getHealth()<0)
+                  player.setHealth(0);
+                  System.out.print("Current Health Values:");
                   currentFight.printCombatValues();
                   player.printCombatValues();
                   scanner = new Scanner(System.in);
                }
                
-               else if(input.equals("RUN")){
+               else if(combatInput.equals("RUN")){
+                 scanner = new Scanner(System.in);
+               combatLoop=false;
+               }
+               if(player.getHealth()<=0){
+                  System.out.println("You died.");
+                  combatLoop= false;
+                  exitGame=true;
+               }
+               if(currentFight.getHealth()<=0){
                   combatLoop = false;
-                  //scanner = new Scanner(System.in);
+                  currentRoom.remove(currentFight);
+                  System.out.println("the "+currentFight.getMonsterType() + " died");
                }
             }
-         }
        }
    }
 }
